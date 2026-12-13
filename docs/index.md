@@ -39,6 +39,7 @@ the skills so there is exactly one copy of each. See the no-duplication rule in
 | [workflow.md](workflow.md) | The engagement shape: scope → recon → hunt → prove → report → retest, and where each gate stops you. |
 | [recon-playbook.md](recon-playbook.md) | Runnable per-phase recon pipeline with exact commands and rate flags. |
 | [toolchain.md](toolchain.md) | Which tool for which job, which rate flag to set, which wordlist to pick. |
+| [personal-xss-workflow.md](personal-xss-workflow.md) | The operator's personal XSS routine, end to end: httpx up-check → katana crawl → ParamSpider parameter mining → reflection triage → dalfox bulk test → manual browser confirm. Local addition (2026-12-13), not upstream. |
 | [report-writing.md](report-writing.md) | Severity rubric, structure, minimal-impact proof rules. |
 | [templates/scope.md](templates/scope.md) | Canonical `scope.md` template. `new-target.ps1` copies this. |
 | [templates/finding.md](templates/finding.md) | Canonical finding template. |
@@ -66,6 +67,15 @@ its status and coverage. Direct links:
 | [orange-tsai-chains.md](../research/notes/orange-tsai-chains.md) | Multi-step chain structure. Argument injection, filter chains. |
 | [assetnote-searchlight.md](../research/notes/assetnote-searchlight.md) | Product-family hunting, parser targets, impact framing. |
 | [cve-driven-testing.md](../research/notes/cve-driven-testing.md) | CVE playbook and verified OSV/NVD/cvelistV5 endpoints. |
+| [community-tooling.md](../research/notes/community-tooling.md) | Community-standard tool roster by phase (evidence behind `AGENTS.md` §11.5): standard tool per job, maintenance data, installed-here status, frozen-vs-stale test. Consult before hand-rolling any pipeline. Includes the 2026-12-13 install/smoke-test revision (BBOT, Arjun, gitleaks, interactsh…). |
+| [security-journals-and-feeds-2026.md](../research/notes/security-journals-and-feeds-2026.md) | Journal/feed roster verified live 2026-12-13: PortSwigger, Orange Tsai, tl;dr sec, Searchlight, watchTowr, Project Zero, Pentester Land, GHSL (moved). |
+| [cve-casebook-2024-2026.md](../research/notes/cve-casebook-2024-2026.md) | CVE casebook: mechanism + verified OSV/NVD window + preconditions + transferable technique for 10 cases (React2Shell → php2shell). |
+| [ssrf.md](../research/notes/ssrf.md) | SSRF hunting: hidden fetch surface, filter-bypass orders, redirect-loop SSRF, blind OOB proof. |
+| [graphql.md](../research/notes/graphql.md) | GraphQL testing: endpoint/introspection discovery, per-field authz, alias rate-limit bypass, CSRF conditions. |
+| [business-logic.md](../research/notes/business-logic.md) | Business logic flaw taxonomy + two-account hunting method (Academy `/logic-flaws`). |
+| [prototype-pollution.md](../research/notes/prototype-pollution.md) | Prototype pollution: sources, sinks/gadgets, proving the chain. |
+| [websocket.md](../research/notes/websocket.md) | WebSocket testing: handshake manipulation, per-message authz, CSWSH. |
+| [mcp-security.md](../research/notes/mcp-security.md) | MCP server security: hidden tools, fails-open auth, OAuth scoping (Academy `/mcp`). |
 
 ## Where new knowledge goes
 

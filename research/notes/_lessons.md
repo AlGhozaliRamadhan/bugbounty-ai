@@ -213,6 +213,66 @@ before clearing it, don't delete it.**
 
 ---
 
+## 11. Kali `execute_command` execs the first token — wrap shell syntax in `sh -c`
+
+**DON'T:** send a bare shell builtin or a compound line as the command.
+
+On 2026-12-13, `execute_command({command: "command -v nmap"})` failed with
+`[Errno 2] No such file or directory: 'command'`, and a leading
+`. /etc/profile.d/gobin.sh; …` failed with `Permission denied: '.'`. The
+MCP server execs the first token directly; shell builtins (`.`, `command`,
+`for`, `source`) are not binaries and do not exist as files.
+
+**DO:** wrap anything shell-shaped in an explicit shell:
+
+```text
+sh -c '. /etc/profile.d/gobin.sh; for t in nmap httpx; do command -v $t; done'
+```
+
+This supersedes the older "runs under /bin/sh" description in
+`docs/environment.md` for the `sh -c` form — both shapes exist in the
+wild, so if a call fails with `Errno 2` naming your first word, that word
+was exec'd, not interpreted. Wrap it.
+
+---
+
+## 12. A scanner that scans 0 bytes and says "no leaks" is a failed scan, not a clean one
+
+**DON'T:** trust a green summary line without the byte/record count.
+
+On 2026-12-13, `gitleaks detect --source /tmp/bbtest1` (a plain directory,
+not a git repo) printed `ERR [git] fatal: not a git repository`, then
+`scanned ~0 bytes (0)`, then `no leaks found in partial scan` — exit
+advertising cleanliness for a scan that never read a file. The fix was one
+flag: `--no-git`, after which the same directory produced a correct hit on
+a planted fake token.
+
+**DO:** read the scanned-bytes line before the verdict line. 0 bytes /
+0 files / "partial scan" + "no findings" = rerun with correct flags. Same
+family as lesson 3 (200 ≠ exists): assert on what the tool actually
+consumed, not on its summary mood.
+
+---
+
+## 13. pipx installs off-PATH, and native wheels need the dev headers first
+
+**DON'T:** assume `pipx install <tool>` puts the binary where shells look,
+or that it will compile unaided.
+
+BBOT's install on 2026-12-13 failed twice, instructively:
+
+1. `yara-python` wheel build died on `Python.h: No such file or directory`
+   — fixed by `apt-get install -y python3-dev` **before** `pipx install`.
+2. Success still left the binary at `/root/.local/bin/bbot`, which is not
+   on PATH (`pipx` warns, easy to miss in a `tail -15`).
+
+**DO:** for pipx tools in Kali: install `python3-dev` (+ the library dev
+package the error names) first, install, then either run `pipx ensurepath`
+or call the full path — and add `/root/.local/bin` to the same mental list
+as `/root/go/bin` ("installed but invisible to non-login shells").
+
+---
+
 ## When in doubt
 
 1. Probe it before asserting it.

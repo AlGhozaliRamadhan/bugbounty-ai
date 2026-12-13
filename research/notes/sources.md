@@ -3,9 +3,9 @@ title: Research source access map
 date: 2026-10-16
 type: reference
 status: current
-verified: 2026-10-16
+verified: 2026-12-13
 sources:
-  - live probes from this workstation, re-probed 2026-10-16
+  - live probes from this workstation, re-probed 2026-10-16 and 2026-12-13
 ---
 
 # Research source access map
@@ -28,6 +28,9 @@ All probes done 2026-10-16 with GET, `User-Agent: Mozilla/5.0 ... Chrome/120`.
 | **Assetnote** | **`https://www.slcyber.io/research`** | none | **MOVED.** `blog.assetnote.io` 301s to `www.slcyber.io/assetnote`. |
 | **Searchlight Cyber** | **`https://www.slcyber.io/research-blog`** | none | Same content, the current index path. `/research` also works. |
 | **Pentester Land** | **`https://pentester.land/sitemap.xml`** | **none** | **JS-rendered — see trap 4.** Use the sitemap, not the HTML. |
+| **watchTowr Labs** | `https://labs.watchtowr.com/` | **`/rss/`** (Ghost, 200 verified 2026-12-13) | Added 2026-12-13. Fast edge-appliance CVE writeups; verify CVE numbers in NVD before citing (see `security-journals-and-feeds-2026.md`). |
+| **Project Zero** | `https://projectzero.google/` | **`https://projectzero.google/feed.xml`** | Added 2026-12-13. Old `googleprojectzero.blogspot.com` feed redirects to the new host. |
+| **GitHub Security Lab** | `https://github.blog/tag/github-security-lab/` | none probed | **MOVED 2026-12-13:** `securitylab.github.com/research/` is a 521-byte redirect stub. Follow it; don't conclude GHSL died. |
 | **web.archive.org** | `https://web.archive.org/` | n/a | Fallback for dead links, JS-rendered pages, vanished slides. |
 
 ## Traps (all confirmed by probing, not assumed)
@@ -81,6 +84,18 @@ vuln classes. Use PortSwigger Academy for those.
 
 ### 5. Orange Tsai has no `/feed/`
 Only `/atom.xml` works. A WordPress assumption (`/feed/`) gets a 404.
+
+### 6. PortSwigger Academy slug traps (confirmed 2026-12-13)
+The obvious slugs 404; the working paths differ from the topic names:
+- Business logic: `/web-security/business-logic-vulnerabilities` → 404.
+  Working: **`/web-security/logic-flaws`**.
+- WebSockets: `/web-security/websocket` (singular) → 404.
+  Working: **`/web-security/websockets`** (plural).
+- Newer topics exist and work as named: **`/web-security/mcp`**,
+  `/web-security/llm-attacks`, `/web-security/api-testing`,
+  `/web-security/nosql-injection` (all 200 when probed via the
+  `/web-security` index — scrape that index's links instead of guessing
+  slugs; it listed 43 topic paths on 2026-12-13).
 
 ## Fetch order for a lookup
 

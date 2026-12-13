@@ -33,6 +33,9 @@ function Invoke-Kali {
     # `bash script.sh` is a non-login shell, so it never reads /etc/profile.d and
     # /root/go/bin (gau, waybackurls, gf, jaeles) would look missing. Source it.
     $full = "source /etc/profile.d/gobin.sh 2>/dev/null || true`n" + $Script
+    # Local fix (2026-12-13 merge): here-strings in a CRLF .ps1 carry \r into the
+    # .sh file, and bash dies on e.g. `in\r`. Normalize to LF before writing.
+    $full = $full -replace "`r`n", "`n"
     [System.IO.File]::WriteAllText("\\wsl$\$Distro\tmp\check-kali-run.sh", $full)
     wsl -d $Distro -u root -e bash /tmp/check-kali-run.sh 2>&1
 }

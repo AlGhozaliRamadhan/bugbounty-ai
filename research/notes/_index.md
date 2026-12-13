@@ -3,7 +3,7 @@ title: Research notes index
 date: 2026-10-16
 type: index
 status: current
-verified: 2026-10-16
+verified: 2026-12-13
 sources:
   - live lookups from this workspace
 ---
@@ -33,18 +33,22 @@ Status values: `current`, `stale` (>6 months old, re-verify), `not researched`.
 | [subdomain-enumeration.md](subdomain-enumeration.md) | Method taxonomy, tool roster, CT logs, permutations. **Includes the Pentester Land JS-rendering trap** | current | Pentester Land + live probes |
 | [fuzzing-parameter-discovery.md](fuzzing-parameter-discovery.md) | ffuf filters (match vs filter), the four fuzzing jobs, recursion limits, vhost discovery | current | ffuf README |
 | [report-structure.md](report-structure.md) | HackerOne severity policy, report structure, what causes rejection, after-triage workflow | current | HackerOne help centre |
-| [tldrsec-digest.md](tldrsec-digest.md) | Weekly digest — feed route, recent issues, the AI-security through-line | current | live feed |
+| [tldrsec-digest.md](tldrsec-digest.md) | Weekly digest - feed route, recent issues, the AI-security through-line | current | live feed |
+| [community-tooling.md](community-tooling.md) | **Community-standard roster by phase** — which established tool to reach for instead of hand-rolling, with maintenance evidence (stars/pushed_at/archived), installed-here status, all-in-one framework caution, frozen-vs-stale test. Evidence file behind `AGENTS.md` §11.5. **2026-12-13 second-pass revision: BBOT repo resolved + installed (v3.1.0), arjun/trufflehog/gitleaks/gowitness/uncover/interactsh-client/subzy installed & smoke-tested, x8 = Rust gap** | current | GitHub API live queries 2026-12-13 + Kali installs/smoke tests |
+| [security-journals-and-feeds-2026.md](security-journals-and-feeds-2026.md) | **Journal/feed roster** — PortSwigger, Orange Tsai, tl;dr sec, Searchlight, **watchTowr Labs (new, /rss/)**, Project Zero (moved feed), Pentester Land, GHSL (moved). Verified routes + Dec-2026 signal per source | current | live feed/index probes 2026-12-13 |
+| [cve-casebook-2024-2026.md](cve-casebook-2024-2026.md) | **CVE casebook** — React2Shell, PAN-OS, FortiOS, Citrix Bleed, regreSSHion, Erlang SSH, PHP-CGI arg injection, Tomcat PUT, XZ, php2shell: mechanism, verified window, preconditions, transferable technique each. Includes the **OSV-404 ≠ nonexistent** trap | current | OSV + NVD API live probes 2026-12-13 |
+| [ssrf.md](ssrf.md) | SSRF — hidden fetch surface (partial URLs, data formats, Referer), filter-bypass orders, redirect-loop SSRF, blind proof via interactsh OOB | current | PortSwigger Academy 2026-12-13 |
+| [graphql.md](graphql.md) | GraphQL — endpoint discovery, introspection/suggestions leak, per-field authz, alias rate-limit bypass, GraphQL CSRF conditions | current | PortSwigger Academy 2026-12-13 |
+| [business-logic.md](business-logic.md) | Business logic flaws — taxonomy (client-trusted data, negative quantities, workflow/state bypass), two-account method, report shape | current | PortSwigger Academy `/logic-flaws` 2026-12-13 |
+| [prototype-pollution.md](prototype-pollution.md) | Prototype pollution — JSON/URL sources, sinks/gadgets, proving the chain (DOM Invader v3 context) | current | PortSwigger Academy 2026-12-13 |
+| [websocket.md](websocket.md) | WebSocket testing — handshake manipulation, per-message BOLA, CSWSH/Origin validation | current | PortSwigger Academy `/websockets` 2026-12-13 |
+| [mcp-security.md](mcp-security.md) | MCP server security — hidden tools, fails-open auth, session-as-auth, OAuth scoping; self-application to this workspace's servers | current | PortSwigger Academy `/mcp` 2026-12-13 |
 
 ## Not yet researched
 
 | Topic | Likely sources |
 | --- | --- |
-| SSRF in depth — internal metadata, protocol smuggling, blind detection | PortSwigger, Orange Tsai |
 | XSS filter bypass and CSP bypass techniques in depth | PortSwigger XSS cheat sheet |
-| GraphQL-specific testing — authz, batching, introspection | PortSwigger API testing |
-| Business logic flaw taxonomy | TBHM ch. 04 + Pentester Land writeups |
-| Prototype pollution and JS supply chain | Orange Tsai, Searchlight |
-| WebSocket testing methodology | PortSwigger WebSocket research |
 | Report writing: worked examples of paid vs rejected | Pentester Land writeup archive |
 
 ## Conventions

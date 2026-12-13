@@ -117,8 +117,46 @@ check. Note that a non-login shell (`bash script.sh`, or the `sh` that
 `enum4linux`, `masscan`, `gospider`, `theharvester`, `interactsh-client`,
 `uncover`, `dirsearch`, `alterx`, `findomain`, `kxss`.
 
-`uncover` and `interactsh-client` need an API key or an account regardless.
-Install extras with `.\scripts\setup-kali.ps1 -Packages <name>`.
+`uncover` may need engine API keys for some providers; `interactsh-client`
+runs against public/self-hosted OOB servers. Install extras with
+`.\scripts\setup-kali.ps1 -Packages <name>`.
+
+**Revision 2026-12-13 (live inventory + installs that day):** installed and
+smoke-tested — `trufflehog`, `gitleaks`, `arjun`, `gowitness` (apt),
+`uncover`, `interactsh-client`, `subzy` (`go install` into `/root/go/bin`),
+`bbot` 3.1.0 (pipx into `/root/.local/bin` — off PATH; needed `python3-dev`
+first). `hydra` and `john` were also found present, contrary to the October
+list above. `x8` remains uninstalled (Rust v4; cargo/release route). Full
+routes, checks, and caveats: `research/notes/community-tooling.md` revision
+2026-12-13 and `_lessons.md` #11–13. **Setup pass later that day** added:
+`masscan`, `dirsearch`, `theharvester`, `enum4linux-ng`, `gospider`,
+`metasploit-framework` 6.5.12 (apt), and `x8` v4.3.0 (upstream release
+binary). Arjun and x8 both functionally verified against a localhost
+behavioral fixture in Kali; trufflehog verified detector-positive (AWS).
+
+## Windows/Kali isolation (standing rule, set 2026-12-13)
+
+**Windows is for writing things down only. All tool work happens in Kali.**
+Concretely:
+
+- **Kali (WSL `kali-linux`) does:** every install, scan, test, fixture
+  server, and tool execution — via the Kali MCP `execute_command`
+  (`sh -c '…'` wrapper, see `_lessons.md` #11) or `wsl -d kali-linux`.
+  Scratch lives in Kali (`scripts/scratch.sh` per-target dirs), never as
+  Windows-side tool runs. Git operations, where practical, also run from
+  Kali against `/mnt/d/Bug Bounty`.
+- **Windows (`D:\Bug Bounty`) is only:** the shared filesystem where
+  notes/docs/recon records are *written down* (the edit/write tools land
+  here by design), plus the editor you read them in.
+- **The one exception is Burp Suite**, which runs on Windows: its MCP
+  server on `127.0.0.1:9876` and any Burp-driven workflow stay Windows-side
+  by necessity (`BURP-MCP.md`). That's a platform fact, not a loophole —
+  everything Burp-adjacent that *can* run in Kali (tool installs, param
+  discovery feeding Burp, local fixtures) still runs in Kali.
+
+If a step seems to need Windows PowerShell to execute a tool, stop and
+re-route it to Kali; PowerShell is for file edits and launching Burp, not
+for running the toolchain.
 
 Wordlists are installed: `/usr/share/seclists` (1.9 GB) and
 `/usr/share/wordlists`.

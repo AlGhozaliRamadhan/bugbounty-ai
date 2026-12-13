@@ -103,13 +103,24 @@ nuclei -l live.txt -severity medium,high,critical -rate-limit 50 -rl 50
 
 ## Tools that are referenced but absent
 
-Don't plan around these — they aren't installed: `metasploit`, `hydra`, `john`,
-`enum4linux`, `masscan`, `gospider`, `theharvester`, `interactsh-client`,
-`uncover`, `dirsearch`, `alterx`, `findomain`, `kxss`.
+Don't plan around these — they aren't installed: `findomain`, `kxss`
+(no working module path found). Everything else refs in this doc's history
+was installed on 2026-12-13 (see below).
 
-The first four also back MCP tools that **fail outright** — `metasploit_run`,
-`hydra_attack`, `john_crack`, `enum4linux_scan`. Use `execute_command` with a
-present tool instead.
+**Corrected 2026-12-13 (live `command -v` inventory + installs that day):**
+`hydra`, `john`, `alterx`, `interactsh-client`, `uncover`, `subzy`,
+`trufflehog`, `gitleaks`, `arjun`, `gowitness`, `masscan`, `dirsearch`,
+`theharvester`, `enum4linux-ng`, `gospider`, and `x8` v4.3.0 (release
+binary at `/usr/local/bin/x8`) are installed; `bbot` v3.1.0 is pipx-installed
+at `/root/.local/bin/bbot` (not on PATH); `metasploit-framework` 6.5.12 is
+installed (`msfconsole` verified). Functional local tests passed for arjun,
+x8, gitleaks, and trufflehog (AWS detector). Verified routes + checks:
+`research/notes/community-tooling.md` revisions 2026-12-13.
+
+Caveats that survive the installs: the MCP `enum4linux_scan` tool may invoke
+the old `enum4linux` binary name — `enum4linux-ng` is what's installed, so
+verify before relying on that MCP tool; `execute_command` execs the first
+token — wrap shell syntax in `sh -c '…'` (see `research/notes/_lessons.md` #11).
 
 Install more with `.\scripts\setup-kali.ps1 -Packages <name>`.
 

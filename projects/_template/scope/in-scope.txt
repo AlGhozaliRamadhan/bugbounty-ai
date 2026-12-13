@@ -1,0 +1,4 @@
+# {{PROJECT_NAME}} — IN SCOPE
+# One asset per line. Asset types: domain, wildcard domain, URL, CIDR/IP, mobile app id, source repo, API, etc.
+# Only test assets listed here. Authoritative source: scope/program-brief.md.
+# Lines starting with # are comments.

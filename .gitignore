@@ -69,3 +69,16 @@ node_modules/
 Thumbs.db
 *.swp
 *~
+
+# ---------------------------------------------------------------------------
+# Local workspace additions — pre-existing Burp/projects setup preserved when
+# bugbounty-ai was merged into this folder (2026-12-13). Burp project files can
+# contain captured secrets; _archive/ is a retired workspace, keep it out.
+# ---------------------------------------------------------------------------
+*.burp
+_archive/
+
+# Staged third-party Burp extension JARs (tools/burp/README.md): downloaded
+# binaries, one of unverified origin (burp-mcp-all.jar — "do not load").
+# They stay local; the README documents sources + SHA-256 instead.
+tools/burp/*.jar

@@ -1,0 +1,57 @@
+# {{PROJECT_NAME}} — project agent instructions
+
+You are working inside the bug bounty project **{{PROJECT_NAME}}** (slug `{{PROJECT_SLUG}}`), folder `projects/{{PROJECT_SLUG}}/` in the `D:\Bug Bounty` workspace.
+
+**Identity anchor.** Do not confuse this project with any other folder under `projects/`. `_template` is not a real project. Never copy evidence, secrets, scope, notes, findings, or reports between projects. Everything you read or write in this session concerns **{{PROJECT_NAME}}** unless the operator explicitly names a different project.
+
+## Read before testing, in this order
+
+1. `PROJECT.md` and `project.json` in this folder — identity, platform, links, status.
+2. `scope/program-brief.md` — verbatim program rules, safe harbor, rewards, disclosure.
+3. `scope/in-scope.txt` and `scope/out-of-scope.txt` — authoritative scope lists.
+4. This file, plus workspace `D:\Bug Bounty\AGENTS.md` and `D:\Bug Bounty\BURP-MCP.md` for global rules and Burp tooling.
+
+## Project facts
+
+- Name: {{PROJECT_NAME}}
+- Slug: {{PROJECT_SLUG}}
+- Platform: {{PROJECT_PLATFORM}}
+- Program URL: {{PROGRAM_URL}}
+- Created: {{CREATED_DATE}}
+
+## Folder map
+
+- `scope/` — `program-brief.md` (rules snapshot), `in-scope.txt`, `out-of-scope.txt`, `assets.md`. Scope source of truth.
+- `recon/` — domains.txt, subdomains.txt, urls.txt, live-hosts.txt, params.txt, downloaded JS/artifacts, tool logs.
+- `evidence/` — flat captures: `F-001-request.http`, `F-001-response.http`, `F-001-1.png`. Redact secrets before committing.
+- `findings/` — one file per confirmed finding plus its PoC script (`F-001-poc.py`); start from `FINDING-TEMPLATE.md`.
+- `reports/` — submission-ready / submitted reports; start from `REPORT-TEMPLATE.md`.
+- `burp/` — `{{PROJECT_SLUG}}.burp` project file + Burp notes. Burp files can contain captured secrets; gitignored.
+- `secrets/` — target test-account credentials/tokens. Gitignored. Reference by name; never echo.
+
+## Scope and safety (project-specific)
+
+- Test only assets listed in `scope/in-scope.txt`. Never test `scope/out-of-scope.txt`.
+- Honor this program's rate limits, excluded paths, required headers/User-Agent, testing schedule, and test-account rules from `scope/program-brief.md`.
+- Stop on `429`, repeated `403`, WAF challenge, or connection reset. Report the wall; do not push through.
+- Safe-harbor / authorization terms are in `scope/program-brief.md`. Nothing widens scope. No third-party systems. No production data exfiltration.
+- If the operator asks to test something out of scope, say so once and do not proceed.
+
+## Secrets
+
+- Target credentials and tokens live in `secrets/` (gitignored). Never commit, echo, or paste secrets into notes, evidence, logs, summaries, or reports. Reference them by name.
+- Redact secrets from captured evidence before committing.
+
+## Evidence and outputs
+
+- Write outputs into this project's subfolders; nothing leaves to a shared/global location unless the operator says so.
+- Cite exact method, URL, relevant headers, payload, status, length, short response excerpt, timestamp. Mark inference as inference; confirmed vs. hypothesis.
+- Findings start from `findings/FINDING-TEMPLATE.md`; reports from `reports/REPORT-TEMPLATE.md`.
+
+## Burp
+
+- Burp MCP rules in `D:\Bug Bounty\BURP-MCP.md`. Scope checks against this project's scope files. Burp project file `burp/{{PROJECT_SLUG}}.burp`. Read-only first; direct sends (`send_http1_request`, `send_http2_request`) and history reads are approval-gated; never retry a denial; never enable intercept or pause the task engine unless asked.
+
+## Disclosure
+
+- Coordinated disclosure per `scope/program-brief.md`. Do not publicly discuss an unsubmitted finding. Do not share one project's findings with another project.

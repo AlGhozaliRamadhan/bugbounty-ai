@@ -17,6 +17,14 @@
       ],
       "timeout": 120000,
       "enabled": true
+    },
+    "servers": {
+      "burp": {
+        "type": "remote",
+        "url": "http://127.0.0.1:9876/mcp",
+        "oauth": false,
+        "protocol": "legacy"
+      }
     }
   }
 }

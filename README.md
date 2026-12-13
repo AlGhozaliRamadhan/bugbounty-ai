@@ -1,254 +1,117 @@
 # Bug Bounty AI
 
-A workspace for running authorized bug bounty work with a local AI coding agent.
-Works with Claude Code, OpenCode, Codex, Cursor, or anything else that reads a
-markdown instruction file and can shell out.
+Local, authorized bug-bounty workspace for an AI coding agent (Claude Code, OpenCode, Codex, Cursor — anything reading `AGENTS.md` + shell). **Kali holds the tools; this repo holds the rules** — which tool, in what order, against what, and what gets written down. Runs entirely on your machine. MIT.
 
-The agent drives [Kali](https://kali.org) over MCP. Kali holds the tools; this
-repo holds the rules about which tool runs, in what order, against what, and
-what gets written down afterward. Everything runs on your own machine, and
-nothing is sent anywhere.
+| Side | Owns |
+|---|---|
+| **Kali (WSL2 `kali-linux`)** | All tool work: installs, scans, tests, fixtures — via `kali` MCP. |
+| **Windows** | Writing things down + workspace management only: notes/docs, git/`gh`, editor. |
+| **Burp Suite (Windows, the exception)** | `burp` MCP on `127.0.0.1:9876` — see [`BURP-MCP.md`](BURP-MCP.md), [`tools/burp/README.md`](tools/burp/README.md). |
 
-## Why an agent needs scaffolding, not a better model
+Rule and rationale: [`docs/environment.md`](docs/environment.md) § *Windows/Kali isolation*.
 
-An agent pointed at a bug bounty program fails in ways that have nothing to do
-with its intelligence:
+## Why scaffolding, not a better model
 
-**It recons hosts nobody authorized.** The program lists the assets it wants
-tested. Recon finds more, and more is not the same as in scope. Third-party SaaS,
-marketing subdomains, an acquisition's old infrastructure: all of it resolves and
-all of it can be out of scope. The agent has no way to tell a listed hostname from
-a plausible one, so it picks, and the legal boundary is where it guesses.
+| Agent failure | Fix in this repo |
+|---|---|
+| **Recons unauthorized hosts** — recon finds more than the program lists; more ≠ in scope. | [`recon/<host>/scope.md`](recon/README.md) gate: passive enum free (3rd-party APIs/CT logs), active work (ports/HTTP/fuzz) halted until *you* confirm. Scope is never inferred. |
+| **Answers from memory** — techniques, feeds, OSV/NVD windows move; confident recall predates the CVE. | [`research/notes/`](research/notes/_index.md): 24 dated notes, verified routes in [`sources.md`](research/notes/sources.md), fresh-vs-memory must be stated. |
+| **Loses the thread** — dead ends retried, sessions restart at zero. | Append-only `notes.md` per target/project + [`_lessons.md`](research/notes/_lessons.md) (13 lessons: cause → fix). |
+| **Form-letter reports** — triaged, not paid. | [`docs/report-writing.md`](docs/report-writing.md), [`research/notes/report-structure.md`](research/notes/report-structure.md), minimal-impact proof. |
+| **Cross-target contamination** — shared `/tmp/work` once filed target A's `subfinder` output under B. | [`scripts/scratch.sh`](scripts/scratch.sh): one scratch dir per target, refuses reuse, domain-checks results before filing. |
 
-**It answers from memory.** "How does this auth flow work" gets a confident
-paragraph with no source. Techniques get patched. Advisory URLs 404. OAuth flows
-change between library versions. The reply looks identical whether it came from
-the current advisory or from a training set that predates the CVE, which means
-nobody, including the agent, can tell which one they are reading.
+Design invariants: rules live in **one file** (`AGENTS.md`; `CLAUDE.md`/`opencode.json`/`.opencode/` are wiring, never copies) · scope gate is a **stop**, not a suggestion · mistakes become **scripts/lessons**, not reminders.
 
-**It loses the thread.** Ten minutes of passive enumeration gives you a few
-hundred subdomains and a directory of files with names like `sf.txt`. Which lead
-was worth following? What did the last session already try? What came back empty
-after twenty minutes and shouldn't be retried? None of that survives, so the next
-session starts from zero and often repeats the same dead end.
+## Quick start
 
-**It writes findings like a form letter.** This is the one that costs money. The
-report is the deliverable, and a report that reads like every other report gets
-triaged, not paid.
-
-## What you actually get
-
-44 files, and each group answers one of those four problems.
-
-| | What it does |
-| --- | --- |
-| `AGENTS.md` | The rules, plus a routing table that tells an agent which of the other 43 files to open for the task in front of it |
-| `recon/<host>/scope.md` | The scope gate. Read first, passed before anything touches a host. A hostname that is not in this file is out of scope, and nothing infers otherwise |
-| `research/notes/` | 15 notes on vulnerability classes, CVE applicability, and where the research sources actually live. Each dated, because the sources move |
-| `research/notes/_lessons.md` | 10 recorded mistakes, each with its cause and its fix |
-| `docs/` | 8 operational docs: the runnable recon pipeline, which tool for which job, how a report gets written |
-| `scripts/doctor.ps1` | One command that checks the whole setup and tells you what is actually wrong |
-| `scripts/setup-kali.ps1` | Installs 33 recon and wordlist packages plus the official Kali MCP server, and starts it |
-| `scripts/scratch.sh` | Prevents one target's output being filed under another |
-
-Three design choices worth knowing about, because they are the difference
-between this and a folder of prompts:
-
-**The rules live in one file.** `AGENTS.md` is the portable instruction format.
-Claude Code, OpenCode, Codex and Cursor all read it. The agent-specific files
-(`CLAUDE.md`, `opencode.json`, `.opencode/commands/`) are wiring, never copies of
-the rules. Fork the wiring if you must, never the rules.
-
-**The scope gate is a stop, not a suggestion.** The agent runs passive
-enumeration freely, because that hits third-party APIs and certificate logs
-rather than the victim. Port scanning, HTTP probing and fuzzing halt until you
-confirm the host is authorized. Only you know where the program's boundary sits.
-
-**It learns from its own mistakes.** Ten lessons sit in
-`research/notes/_lessons.md`, and `AGENTS.md` routes every agent to that file
-before it touches a tool. Some of those lessons changed the code. One target's
-`subfinder` output got read into another target's run, because both sessions
-shared `/tmp/work` and both wrote a file called `sf.txt`. Nothing errored. The
-file had a current mtime and a plausible line count, and the wrong hostnames
-carried all the way to the results. `scripts/scratch.sh` exists to make that
-impossible: one scratch directory per target, refused if it already has content,
-and every results file checked against the target's registrable domain before it
-gets filed. That failure reads like a clean run from the outside, which is
-exactly why it needed a script rather than a reminder.
-
-## Install
-
-### Requirements
-
-| | |
-| --- | --- |
-| OS | Windows 10 or 11, with WSL 2 |
-| Shell | PowerShell 5.1 or PowerShell 7+ |
-| Disk | `seclists` alone is 1.9 GB installed. `setup-kali.ps1 -Full` pulls `kali-linux-full` at roughly 25 GB |
-| Agent | Anything that reads `AGENTS.md` and can run shell commands |
-
-Linux and macOS work with the docs and notes. The PowerShell helpers and the
-`kali` MCP wiring are Windows-specific, because that is where this was built.
-
-### Steps
-
-**1. Get Kali into WSL.** One time. If the distro is already there, skip it.
+**Requirements:** Windows 10/11 + WSL2 · PowerShell 5.1/7+ · disk: `seclists` ≈1.9 GB (`setup-kali.ps1 -Full` ≈25 GB) · an `AGENTS.md`-reading agent. Linux/macOS get docs+notes; PowerShell/`kali` wiring is Windows-built.
 
 ```powershell
-wsl --install kali-linux --no-launch
+wsl --install kali-linux --no-launch                 # 1. Kali in WSL (add --location D:\WSL\Kali off C:)
+git clone https://github.com/AlGhozaliRamadhan/bugbounty-ai.git; cd bugbounty-ai
+.\scripts\setup-kali.ps1                              # 2. 33 pkgs + mcp-kali-server; -Packages httpx,nuclei to add, -Full for kali-linux-full
+.\scripts\doctor.ps1                                  # 3. OK/WARN/FAIL/SKIP; -SkipKali pre-WSL, -Strict for CI
+# 4. Fix opencode.json bridge path to your checkout (ships pointing at author's machine; quote paths — "Bug Bounty" has a space)
+# 5. Read docs/environment.md, open folder in your agent, start Burp first if using burp MCP (then OpenCode)
 ```
 
-Add `--location D:\WSL\Kali` to put the virtual disk somewhere other than `C:`.
-WSL is slow across `/mnt/d`, and a Kali image is large. Restart Windows after this
-if it asks.
-
-**2. Clone and install the toolset.** This takes a while. It installs 33 packages
-across recon, web probing, wordlists and plumbing, then installs `mcp-kali-server`
-and starts it.
+The doctor line that matters: `recon/ is ignored` — without it, the first `git add .` publishes unpublished recon + the paying program's name. Verify anytime:
 
 ```powershell
-git clone https://github.com/AlGhozaliRamadhan/bugbounty-ai.git
-cd bugbounty-ai
-.\scripts\setup-kali.ps1
+git status --ignored --short recon/ projects/ secrets/
 ```
 
-Kali is rolling-release, so package names drift. Missing ones are listed at the
-end rather than aborting the run. Add specific ones with
-`.\scripts\setup-kali.ps1 -Packages httpx,nuclei`.
-
-**3. Check it.**
+## Daily workflow
 
 ```powershell
-.\scripts\doctor.ps1
-```
-
-```
-Repository
-  OK    all 23 required files present
-
-Git safety
-  OK    recon/ is ignored, target data cannot be staged
-  OK    no target data tracked
-
-Configuration
-  WARN  bridge path points at a different machine
-              opencode.json has:  /mnt/d/Bug Bounty/scripts/kali-mcp-bridge.sh
-        this checkout is:   /mnt/c/you/bugbounty-ai
-```
-
-Every line is `OK`, `WARN`, `FAIL` or `SKIP`, and nothing stops the run. A missing
-wordlist is information, not a reason to fail your setup. Add `-SkipKali` before
-you have WSL, and `-Strict` for CI.
-
-**4. Fix the warning.** `opencode.json` ships pointing at the machine it was
-authored on. Edit the `command` array so the bridge path matches your checkout. If
-your path has no space in it you can drop the quoting throughout the docs too.
-
-That `recon/ is ignored` line is the one that matters. It means the next
-`git add .` cannot stage a real target's `scope.md`, `notes.md` or `findings/`.
-Those hold unpublished recon and name the program paying for the finding.
-
-**5. Point your agent at the folder.** Read
-[`docs/environment.md`](docs/environment.md) for how the MCP is wired and what to
-do when a tool call fails, then open the workspace and start.
-
-## What it will not do
-
-- Nothing runs unattended against a live host. You are in the loop on every scan.
-- Scope is never inferred.
-- No exploit generation. Proving impact with the smallest sample that shows it is
-  the job. Weaponizing it and leaving artifacts behind is not.
-- No target data in this repository.
-
-## Which agent am I running?
-
-The rules are portable. Only the wiring is agent-specific.
-
-| File | What it is | Who needs it |
-| --- | --- | --- |
-| `AGENTS.md` | The rules and the routing table | Everyone. This is the portable instruction format. |
-| `CLAUDE.md` | Pointer to `AGENTS.md` | Claude Code, which looks for this filename |
-| `opencode.json` | Wires the `kali` MCP server | OpenCode |
-| `.opencode/commands/` | `/doctor`, `/scope`, `/recon`, `/report`, `/lookup` | OpenCode |
-| `.opencode/skills/` | The `doctor` and `scope` workflows | OpenCode, or port them |
-
-If your agent wants a different filename, add a stub that says "read
-`AGENTS.md`" and leave the rules themselves in one place.
-
-With no slash-command support, the scope and recon workflows are written out as
-numbered phases in [`docs/recon-playbook.md`](docs/recon-playbook.md), and
-`scripts/doctor.ps1` runs on its own with no agent involved.
-
-## Layout
-
-```
-AGENTS.md              the rules + routing table. Portable, read by every agent.
-CLAUDE.md              pointer to AGENTS.md
-opencode.json          wires the kali MCP server
-.opencode/             commands and skills
-docs/                  operational knowledge: playbooks, toolchain, report craft
-research/notes/        external knowledge: dated, sourced, freshness-tracked
-recon/<hostname>/      one folder per host. Local only, never committed.
-scripts/               PowerShell helpers, plus the Kali-side scratch guard
-```
-
-`docs/` and `research/notes/` are kept apart on purpose. `docs/` is what we
-decided: how recon runs, which tool does what, how a report gets written. It
-changes when the practice does. `research/notes/` is what the outside world
-decided: vulnerability classes, CVE applicability, where the sources actually
-live. It changes when an upstream source does, which is why every note wants a
-date and a URL.
-
-## Day to day
-
-```powershell
-# 1. Check the setup. Cheap, run it first every time.
-.\scripts\doctor.ps1
-
-# 2. Scaffold a target folder, named after the hostname
+.\scripts\doctor.ps1                                  # first, every time
 .\scripts\new-target.ps1 -Target api.example.com -Program "HackerOne #12345"
-
-# 3. Fill in recon\api.example.com\scope.md BEFORE touching the host
-
-# 4. Recon through the kali MCP, writing only into the target folder.
-#    Tool inventory and wordlist paths: docs\environment.md
-
-# 5. Log what you did, including the dead ends, in recon\api.example.com\notes.md
+# fill recon\api.example.com\scope.md BEFORE touching the host → confirm scope → recon via kali MCP (rate flags in docs/toolchain.md)
+# log wins AND dead ends in recon\api.example.com\notes.md (append-only, never rewrite)
 ```
 
-On OpenCode the same workflows run by name:
+OpenCode commands (delegate to skills/playbooks — one copy of each workflow):
 
 | Command | Does |
-| --- | --- |
-| `/doctor` | Check the setup and fix what is safe to fix |
-| `/scope <url>` | Normalize the target, scaffold the folder, fill the gate, stop for confirmation |
-| `/recon <host>` | Resume at active recon, scope already confirmed |
-| `/report <host>` | Turn a confirmed bug into a submittable report |
-| `/lookup <topic>` | Research protocol: check the index, verify sources, write the note |
+|---|---|
+| `/doctor` | Setup check + safe fixes |
+| `/scope <url>` | Normalize → scaffold `recon/<host>/` → passive enum → **stop at gate** |
+| `/recon <host>` | Resume at active recon (scope confirmed) |
+| `/report <host>` | Confirmed bug → submittable report |
+| `/lookup <topic>` | Index → verify live source → write dated note |
 
-## Targets stay local
+Engagement shape: scope → recon → map → hunt → prove (smallest sample) → report → retest — [`docs/workflow.md`](docs/workflow.md). Runnable pipeline: [`docs/recon-playbook.md`](docs/recon-playbook.md). Personal XSS routine (httpx→katana→ParamSpider→dalfox→manual): [`docs/personal-xss-workflow.md`](docs/personal-xss-workflow.md).
 
-Everything under `recon/<host>/` is gitignored: `scope.md`, `notes.md`,
-`findings/`, and every raw dump. Unpublished recon and the name of the program
-paying for the finding are not yours to publish.
+## Two lanes of work (never mixed)
 
-```powershell
-git status --ignored --short recon/   # confirm a target folder stays ignored
+| Lane | Path | Use for | Public? |
+|---|---|---|---|
+| **Recon** | `recon/<hostname>/` | One host's ephemeral run: `scope.md` gate, `notes.md`, `findings/`, raw dumps, screenshots, PoCs. Folder = exact hostname. | **No — gitignored** (`recon/*/*`), templates only. |
+| **Projects** | `projects/<slug>/` | One program/engagement: `project.json`, `PROJECT.md`, per-project `AGENTS.md`, `scope/`, `evidence/`, `findings/`, `reports/`, `secrets/`, `burp/<slug>.burp`. | Template public in `projects/_template/`; real projects local. |
+
+Project resolution (agent): cwd inside `projects/<slug>/` → explicit slug/name/alias/programUrl match → `projects/README.md` index → ask. Never blend two projects' scope/evidence. Scaffold: [`tools/New-Project.ps1`](tools/New-Project.ps1); full rules: [`projects/README.md`](projects/README.md).
+
+## Layout (71 tracked files)
+
+```text
+AGENTS.md  CLAUDE.md(@AGENTS.md)  opencode.json(kali+burp MCP)  .opencode/{commands,skills}  LICENSE(MIT)
+docs/        decided here: environment · workflow · recon-playbook · toolchain · report-writing · personal-xss · templates/{scope,finding}
+research/    decided out there: 24 notes/ (see below) — dated, sourced, freshness-tracked; no raw PDFs/HTML cached
+recon/       per-host, local only (recon/README.md is the tracked layout doc)
+projects/    per-engagement template (_template/) + README/index; real slugs stay local
+scripts/     doctor.ps1 · setup-kali.ps1 · check-kali.ps1 · new-target.ps1 · scratch.sh · kali-mcp-bridge.sh
+tools/       New-Project.ps1 · burp/ (README+config example; JARs gitignored, local only)
+BURP-MCP.md  Burp limits, approval model, UI fallbacks — read before touching Burp
 ```
 
-Public here is the method. The templates under `docs/templates/` are meant to be
-copied.
+`docs/` = what *we* decided (changes when practice does) · `research/notes/` = what the *outside* decided (changes when upstream does) · root `AGENTS.md` in this checkout is the operator's local spec; upstream preserved verbatim at [`docs/bugbounty-ai-AGENTS.md`](docs/bugbounty-ai-AGENTS.md). Never duplicate a fact across files — point instead.
 
-Two habits carry over to any workspace:
+## Tooling (Kali; pick standard tool first, never hand-roll)
 
-1. Look it up, don't recall it. Check `research/notes/_index.md` first, and say
-   whether an answer came from a fresh source or from memory.
-2. Stay in your lane. Found a real problem next to the task? Report it and ask.
+Spine: `subfinder`/`amass`/`assetfinder` → `dnsx -a -resp` → `naabu`/`nmap -sS -T3` → `httpx -title -tech-detect -sc` → `katana -d 3 -jc` → `gau` → `ffuf` (+`feroxbuster`) → `nuclei -rate-limit` → `dalfox`/`sqlmap` (manual first). **Every rate-flagged tool gets a flag** (`ffuf -rate 50`, `nuclei -rate-limit 50`, `naabu -rate 1000`…) — program limit in `scope.md` wins. Full flags/wordlists: [`docs/toolchain.md`](docs/toolchain.md).
 
-## Authorization
+Installed + smoke/functional-verified 2026-12-13 (see [`research/notes/community-tooling.md`](research/notes/community-tooling.md)): `bbot` 3.1.0 (pipx, `/root/.local/bin/bbot` — off PATH), `arjun`+`x8` (param discovery, both pass local fixture), `gitleaks`+`trufflehog` (secrets), `interactsh-client`, `uncover`, `subzy`, `gowitness`, `masscan`, `dirsearch`, `theharvester`, `enum4linux-ng`, `gospider`, `metasploit-framework` 6.5.12. Still absent: `findomain`, `kxss`. Traps: Kali `execute_command` execs first token → wrap in `sh -c '…'`; `enum4linux_scan` MCP may want old binary name; wordlists `/usr/share/{seclists,wordlists}` — inventory in [`docs/environment.md`](docs/environment.md).
 
-Use this against hosts you are explicitly authorized to test, under that
-program's terms. The defaults in `AGENTS.md` assume a private program: no DoS, no
-social engineering, no persistence, no leftover artifacts, respect the stated
-rate limits. Those are a floor. A program's own rules win wherever they are
-stricter.
+## Research system
+
+Start at [`research/notes/_index.md`](research/notes/_index.md) (status per note) + [`docs/index.md`](docs/index.md) (task → doc). 24 notes cover: TBHM 74-item checklist · PortSwigger/Orange Tsai/Searchlight techniques · IDOR/BOLA, OAuth/OIDC, SSRF, GraphQL, business logic, prototype pollution, WebSocket, race conditions, MCP security · subdomain/fuzzing/param discovery · CVE playbook (`cve-driven-testing.md`) + casebook 2024–2026 (`cve-casebook-2024-2026.md`: mechanism, verified OSV/NVD window, preconditions, transferable technique) · journal/feed roster 2026 (`security-journals-and-feeds-2026.md`) · report structure · community tooling roster. Conventions: frontmatter `title/date/type/status/verified/sources`; `date`≠`verified`; fix the note when a lookup contradicts it. Only gaps left: XSS/CSP-bypass depth, paid-vs-rejected worked examples.
+
+## Safety & publish boundary
+
+**Allowed:** passive enum freely; active probing only post-gate, rate-limited, minimal proof. **Never:** inferred scope, DoS/social-engineering/persistence on private programs, secrets echoed (reference by name; `secrets/`, `*.burp`, `.env*`, keys gitignored), staged JARs published (`tools/burp/*.jar` local; sources+SHA-256 in its README). Official Burp MCP cannot start scans/set scope/forward intercept — UI clicks in [`BURP-MCP.md`](BURP-MCP.md) §0; scan-capable extensions documented there. Program rules override defaults where stricter. Nothing runs unattended against a live host.
+
+## Agent wiring
+
+| File | Who |
+|---|---|
+| `AGENTS.md` (rules+routing) | Everyone — portable format |
+| `CLAUDE.md` (`@AGENTS.md` import) | Claude Code |
+| `opencode.json` (`kali` local + `burp` remote MCP) | OpenCode |
+| `.opencode/commands/` `/doctor /scope /recon /report /lookup` | OpenCode |
+| `.opencode/skills/` `doctor`, `scope` | OpenCode (portable — port them) |
+
+No slash-command harness? Use [`docs/recon-playbook.md`](docs/recon-playbook.md) phases + `scripts/doctor.ps1` standalone. Different filename wanted? Add a stub pointing at `AGENTS.md`.
+
+## Troubleshooting pointers
+
+Kali MCP dead / WSL idle / PATH / `/mnt/d` slowness / PowerShell→bash quoting → [`docs/environment.md`](docs/environment.md) + [`scripts/check-kali.ps1`](scripts/check-kali.ps1). Burp not connected / approval denied / "scan this" → [`BURP-MCP.md`](BURP-MCP.md). Tool choice/flags/wordlist → [`docs/toolchain.md`](docs/toolchain.md). *Before running any tooling, read [`_lessons.md`](research/notes/_lessons.md).*

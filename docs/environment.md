@@ -143,20 +143,25 @@ Concretely:
   server, and tool execution — via the Kali MCP `execute_command`
   (`sh -c '…'` wrapper, see `_lessons.md` #11) or `wsl -d kali-linux`.
   Scratch lives in Kali (`scripts/scratch.sh` per-target dirs), never as
-  Windows-side tool runs. Git operations, where practical, also run from
-  Kali against `/mnt/d/Bug Bounty`.
-- **Windows (`D:\Bug Bounty`) is only:** the shared filesystem where
+  Windows-side tool runs.
+- **Windows (`D:\Bug Bounty`) is:** the shared filesystem where
   notes/docs/recon records are *written down* (the edit/write tools land
-  here by design), plus the editor you read them in.
-- **The one exception is Burp Suite**, which runs on Windows: its MCP
-  server on `127.0.0.1:9876` and any Burp-driven workflow stay Windows-side
-  by necessity (`BURP-MCP.md`). That's a platform fact, not a loophole —
+  here by design), the editor you read them in — **and workspace
+  management**: git commit/push and `gh` operations run here, where the
+  repo and the authenticated `gh` keyring live. (Corrected 2026-12-13: an
+  earlier version of this rule sent git through Kali over `/mnt/d`; that
+  bought credential friction and NTFS-index risk for zero benefit.
+  Management is the agent's job on the side that holds the repo — Kali
+  isolation governs *tool work*, not bookkeeping.)
+- **Burp Suite also runs on Windows**: its MCP server on
+  `127.0.0.1:9876` and any Burp-driven workflow stay Windows-side by
+  necessity (`BURP-MCP.md`). That's a platform fact, not a loophole —
   everything Burp-adjacent that *can* run in Kali (tool installs, param
   discovery feeding Burp, local fixtures) still runs in Kali.
 
-If a step seems to need Windows PowerShell to execute a tool, stop and
-re-route it to Kali; PowerShell is for file edits and launching Burp, not
-for running the toolchain.
+If a step seems to need Windows PowerShell to execute a *tool*, stop and
+re-route it to Kali; PowerShell is for file edits, launching Burp, and
+git/`gh` management — not for running the toolchain.
 
 Wordlists are installed: `/usr/share/seclists` (1.9 GB) and
 `/usr/share/wordlists`.

@@ -20,7 +20,7 @@ Rule and rationale: [`docs/environment.md`](docs/environment.md) § *Windows/Kal
 | **Form-letter reports** — triaged, not paid. | [`docs/report-writing.md`](docs/report-writing.md), [`research/notes/report-structure.md`](research/notes/report-structure.md), minimal-impact proof. |
 | **Cross-target contamination** — shared `/tmp/work` once filed target A's `subfinder` output under B. | [`scripts/scratch.sh`](scripts/scratch.sh): one scratch dir per target, refuses reuse, domain-checks results before filing. |
 
-Design invariants: rules live in **one file** (`AGENTS.md`; `CLAUDE.md`/`opencode.json`/`.opencode/` are wiring, never copies) · scope gate is a **stop**, not a suggestion · mistakes become **scripts/lessons**, not reminders.
+Design invariants: workspace rules live in **one file** (`docs/jax-operating-spec.md` — [`AGENTS.md`](AGENTS.md) itself now holds only the Muse Ember guidelines; `CLAUDE.md`/`opencode.json`/`.opencode/` are wiring, never copies) · scope gate is a **stop**, not a suggestion · mistakes become **scripts/lessons**, not reminders.
 
 ## Quick start
 
@@ -71,7 +71,7 @@ Engagement shape: scope → recon → map → hunt → prove (smallest sample) �
 
 Project resolution (agent): cwd inside `projects/<slug>/` → explicit slug/name/alias/programUrl match → `projects/README.md` index → ask. Never blend two projects' scope/evidence. Scaffold: [`tools/New-Project.ps1`](tools/New-Project.ps1); full rules: [`projects/README.md`](projects/README.md).
 
-## Layout (71 tracked files)
+## Layout (72 tracked files)
 
 ```text
 AGENTS.md  CLAUDE.md(@AGENTS.md)  opencode.json(kali+burp MCP)  .opencode/{commands,skills}  LICENSE(MIT)
@@ -84,7 +84,7 @@ tools/       New-Project.ps1 · burp/ (README+config example; JARs gitignored, l
 BURP-MCP.md  Burp limits, approval model, UI fallbacks — read before touching Burp
 ```
 
-`docs/` = what *we* decided (changes when practice does) · `research/notes/` = what the *outside* decided (changes when upstream does) · root `AGENTS.md` in this checkout is the operator's local spec; upstream preserved verbatim at [`docs/bugbounty-ai-AGENTS.md`](docs/bugbounty-ai-AGENTS.md). Never duplicate a fact across files — point instead.
+`docs/` = what *we* decided (changes when practice does) · `research/notes/` = what the *outside* decided (changes when upstream does) · root [`AGENTS.md`](AGENTS.md) holds only the Muse Ember guidelines; the operator's Jax spec moved verbatim to [`docs/jax-operating-spec.md`](docs/jax-operating-spec.md) and the upstream original is preserved at [`docs/bugbounty-ai-AGENTS.md`](docs/bugbounty-ai-AGENTS.md). Never duplicate a fact across files — point instead.
 
 ## Tooling (Kali; pick standard tool first, never hand-roll)
 
@@ -104,7 +104,8 @@ Start at [`research/notes/_index.md`](research/notes/_index.md) (status per note
 
 | File | Who |
 |---|---|
-| `AGENTS.md` (rules+routing) | Everyone — portable format |
+| `AGENTS.md` (Muse Ember guidelines only) | Everyone — portable format |
+| `docs/jax-operating-spec.md` (former Jax AGENTS, verbatim) | Workspace rules+routing — read after AGENTS |
 | `CLAUDE.md` (`@AGENTS.md` import) | Claude Code |
 | `opencode.json` (`kali` local + `burp` remote MCP) | OpenCode |
 | `.opencode/commands/` `/doctor /scope /recon /report /lookup` | OpenCode |

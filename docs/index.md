@@ -1,7 +1,9 @@
 # Docs index — task to document
 
-`AGENTS.md` has the short routing table. This is the long one, including the
-research notes. Check here before concluding a topic hasn't been researched.
+`docs/jax-operating-spec.md` (the former `AGENTS.md`, now holding only the
+Muse Ember guidelines) has the short routing table. This is the long one,
+including the research notes. Check here before concluding a topic hasn't
+been researched.
 
 ## Skills and commands
 
